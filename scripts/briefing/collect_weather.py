@@ -202,7 +202,7 @@ def main():
         head = ' + '.join(head) if head else ('양호' if st == 'G' else '주의')
         later = [i for i, s in enumerate(tl[1:], 1) if s != 'G'] if (st == 'G' and taf) else []
         state_text = STATE_LABEL[st] if not (st == 'G' and later) else '양호→주의'
-        k = st if not (st == 'G' and later) else 'G'
+        k = st if not (st == 'G' and later) else 'A'  # 현재 양호라도 예보에 주의가 있으면 주황으로 표시
         if st == 'G' and later: head = f'현재 양호, {blocks[later[0]]:%d일 %H시}경부터 주의 예보'
         note = '확인 불가(TAF 없음)'
         if taf:
@@ -217,7 +217,7 @@ def main():
             b = taf['base']
             note = f'TAF({taf["issue"]:%d일 %H:%M} 발표) 기본: 풍향 {b["dir"]:03.0f}° {b["spd"]:.0f}kt' + (f' 순간 {b["gust"]:.0f}kt' if b['gust'] else '') + f' 시정 {vtxt(b["vis"])}' + (' → ' + ' → '.join(parts) if parts else '')
         cards.append(acard(name, ic, state_text, k, now_line, head, note, tl, labels, span))
-        summ[ic] = dict(state=st, label=state_text, head=head, now=now_line, name=name)
+        summ[ic] = dict(state=st, color=k, label=state_text, head=head, now=now_line, name=name)
     rows = ''.join(f'<tr>{cards[i]}{cards[i+1]}</tr>' for i in (0, 2))
     dom_html = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + rows + '</table>'
     # 대구 + 인천 FIR SIGMET
